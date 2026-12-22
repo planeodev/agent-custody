@@ -4,6 +4,11 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: the door closes three gaps between what it decides and what happens.**
+  - **Method and path headers.** Some origins take the method or the path from a header such as `X-HTTP-Method-Override` or `X-Original-URL`, which the policy never saw. The relay, the middleware, the route wrapper, the Worker, and the nginx and Envoy files no longer pass these on. If you copied `deploy/door/nginx.conf` or `envoy.yaml`, copy the new lines. **Change:** a client that sends `POST` with an override header now reaches the origin as `POST`.
+  - **Bodies that never arrive.** One client could hold every slot of a door that faces it directly. The door now waits for a body for 30 seconds for each MiB of `maxBodyBytes`, then answers `408` with a receipt, and one address holds at most a quarter of `maxInFlight` this way. The new `bodyTimeoutMs` and `maxBodiesPerAddress` set both. Behind a proxy, set `trustProxy`, or all clients count as one address.
+  - **Deeply nested JSON.** It got a `500` and no receipt. A body of more than 64 levels is now recorded by its digest, like one over 64 KiB, and a rule that reads the body refuses it.
+  - Tests: `test/door.test.ts`, `test/door-app.test.ts`, `test/door-worker.test.ts`.
 - **Security: a web page can no longer reach the sidecar or the memory review pages.** A page open in a browser on the same machine could send a request to `agent-custody serve`, and the sidecar signed and logged a receipt for a call that no agent made. Its fields were marked `claimed`. By DNS rebinding, a site could also read the receipts that `agent-custody-memory review` shows, if it found the port.
   - **Change:** the sidecar answers `403` to a request with an `Origin`, or with a `Sec-Fetch-Site` other than `none`. It reads at most 16 MB of a body.
   - **Change for an operator:** on a loopback address, both servers answer only to `127.0.0.1`, `localhost`, and `[::1]` with their port. Give any other name that clients use with the new `--allow-host`, for example `host.docker.internal:8788` for an agent in a container, or the name that a proxy on the same machine passes on.
