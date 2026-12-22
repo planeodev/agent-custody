@@ -4,6 +4,10 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: the WordPress door did not decide some requests that reach a protected form.** A request could reach the login, registration, or comment form, or a REST route in **More protected paths**, by an address that the plugin did not recognise. WordPress then handled it with no challenge, no policy, and no receipt. A login still needed a valid password. If you use the plugin, install the new zip.
+  - **Change:** the plugin takes the name of the script from the web server as well as from WordPress, and protects a form when either names it. It treats every `wp-login.php` action that ends in a login as a login. It reads a path the same way however many times it starts with `index.php`.
+  - **Change:** the plugin looks at a request again when WordPress has found its REST route, before the route runs. A protected route is decided whatever path leads to it, also through a rewrite rule of the site.
+  - Tests: `test/door-wordpress.test.ts` (the script's names, the actions, the paths), and `deploy/door/wordpress/smoke.sh`, which sends each kind of request to a real WordPress.
 - **Security: a log id now names one tenant.** All tenants of a hosted log sign with one key, so the log id in a tree head is what tells a verifier whose log it is. Nothing kept two tenants from having one log id. Only a tenant whose log id differs from its tenant id was exposed, and an id with a dot could not be taken through the portal.
   - **Change:** a tenant is refused when its id or its log id is the id or the log id of another tenant, a disabled one too. This holds in the portal (`409`), on the admin page, and for `log-admin tenant add`, also when two requests arrive at once.
   - **Upgrade:** existing tenants are not changed or checked. If your log has more than one tenant, look for shared names once: `SELECT a.id, a.log_id, b.id AS other, b.log_id AS other_log_id FROM log_tenants a JOIN log_tenants b ON a.id < b.id AND (a.id = b.log_id OR a.log_id = b.id OR a.log_id = b.log_id);`. It should return no rows.
