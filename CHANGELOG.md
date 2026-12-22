@@ -4,6 +4,10 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: files in a pull request could replace the verifier that the GitHub Action runs.** The action started the verifier with `npx` in the checkout, and npm reads its settings and installed packages from there. The author of a pull request could make the check pass without the verifier, and the program that ran in its place had the job's token. A repository that lets a pull request merge because this check passed should update.
+  - **Change:** the verifier runs from a new directory outside the checkout. The step that runs it has no token; a second step posts the comment. The inputs, the summary, and the comment are the same.
+  - **Upgrade:** a workflow that pins the action to a commit or to a full version has to move the pin. Run the action in a job that runs no code of the pull request before it: `docs/github-action.md` says why.
+  - Tests: `test/action.test.ts` (where the verifier starts, and which step has the token), and the `action` workflow runs the action in a checkout with each kind of file, and the run must fail.
 - **Security: the WordPress door did not decide some requests that reach a protected form.** A request could reach the login, registration, or comment form, or a REST route in **More protected paths**, by an address that the plugin did not recognise. WordPress then handled it with no challenge, no policy, and no receipt. A login still needed a valid password. If you use the plugin, install the new zip.
   - **Change:** the plugin takes the name of the script from the web server as well as from WordPress, and protects a form when either names it. It treats every `wp-login.php` action that ends in a login as a login. It reads a path the same way however many times it starts with `index.php`.
   - **Change:** the plugin looks at a request again when WordPress has found its REST route, before the route runs. A protected route is decided whatever path leads to it, also through a rewrite rule of the site.
