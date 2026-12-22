@@ -4,6 +4,13 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: `log-check` fails when the witness has stopped, and when the log was rewritten below the head that it signed.** On a log that kept growing, a witness that had stopped still passed. The check now also measures the age of the head that the witness signed, against the new `--max-witness-lag` (a day by default), and asks the log to prove that its head extends that one. The new check is `head extends the witnessed checkpoint`. A log that was quiet for more than a day fails after it grows, until the witness's next run. Tests: `test/log-check.test.ts`.
+- **Security: three requests to a hosted log no longer cost more as the log grows.**
+  - A tenant's `GET /usage` and the portal's overview count that tenant's leaves only.
+  - **Change:** `GET /checkpoints` answers at most 1,000 checkpoints. For the next page, ask with `since` set to the last `treeSize`. The new `limit` asks for fewer.
+  - A request for an unknown tenant leaves nothing in the server's memory.
+  - **API:** `CheckpointStore.list` takes a third argument, `limit`. The log also cuts what a store returns, so your own store may ignore it.
+  - Tests: `test/log-check.test.ts`, `test/log-store.test.ts`.
 - **An SBOM for each package.** After a release, a workflow writes a CycloneDX 1.5 file for `@agent-custody/receipts`, `@agent-custody/state`, and the Python package, from what npm and PyPI serve, and checks it against the format. The files go with the GitHub release. The container images already carry their own. `.github/scripts/sbom.sh <version> <directory>` writes them for any published version.
 - **Security: the door closes three gaps between what it decides and what happens.**
   - **Method and path headers.** Some origins take the method or the path from a header such as `X-HTTP-Method-Override` or `X-Original-URL`, which the policy never saw. The relay, the middleware, the route wrapper, the Worker, and the nginx and Envoy files no longer pass these on. If you copied `deploy/door/nginx.conf` or `envoy.yaml`, copy the new lines. **Change:** a client that sends `POST` with an override header now reaches the origin as `POST`.
