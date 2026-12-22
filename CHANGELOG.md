@@ -4,6 +4,9 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: a release is built and published in separate jobs.** Only the two jobs that publish can ask for the token that npm and PyPI trust, and they install none of the repository's dependencies. A tag on a commit that is not on main fails before anything is built. The npm job runs in the environment `npm`, so a release can wait for a reviewer. The MCP Registry workflow checks the SHA-256 of the publisher it downloads.
+- **The log image no longer contains `npm` and `npx`.** The log never runs them, and their own packages have open advisories. An image that you build on top of it needs its own copy to install packages. The gateway image keeps them, because an upstream MCP server may start with `npx`.
+
 - **Security: a receipt can no longer write its own lines into a report, or into the Slack message that asks for an approval.** A name, an id or an error text with a line break or a terminal escape could add a line such as `RESULT: VERIFIED` to what a person reads. The exit code and `--json` were always right. The text reports of the TypeScript and Python verifiers, the web verifier, `log-check`, `completeness`, `simulate`, `audit`, `report`, `perathos` and the exports now show such a character as an escape (`\u000a`). In Slack each value is in a code span. `oneLine` is exported for your own reports. Tests: `test/one-line.test.ts`, `test/approval-channels.test.ts`, `packages/python/tests/test_verify.py`.
 - **Security: the portal trusts an account less until its address is verified.**
   - **Change:** the setup sheet and the founder's note go out only after the address is verified. Before that, the only mail to an address is the verification or reset link, without any text from the person who registered.
