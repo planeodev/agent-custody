@@ -4,6 +4,10 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: over `gateway --http`, a session refuses another caller's credential.** A request with a session id and a credential was served as the session's caller, whoever the credential was for. It now gets `403`, unless it is the session's own credential or a renewed one for the same principal, agent, and tools. A request with the session id alone is served as before, so keep the id secret. Tests: `test/gateway-http.test.ts`, `test/oauth-discovery.test.ts`.
+- **Security: the Claude Code hook sees every tool that takes a shell command.** `init claude-code` now registers `Monitor` and `PowerShell` beside `Bash`, and the starter policy's rules cover all three. Run `init claude-code` again to update the matcher. It does not change your `policy.cedar`, and says so when the rules there cover `Bash` only. Tests: `test/claude-init.test.ts`.
+- **Security: the egress witness sends a chunked body on in chunks for every method.** The body of a `GET` followed the headers without a frame, so a destination could read it as another request. Test: `test/egress.test.ts`.
+
 - **Security: a release is built and published in separate jobs.** Only the two jobs that publish can ask for the token that npm and PyPI trust, and they install none of the repository's dependencies. A tag on a commit that is not on main fails before anything is built. The npm job runs in the environment `npm`, so a release can wait for a reviewer. The MCP Registry workflow checks the SHA-256 of the publisher it downloads.
 - **The log image no longer contains `npm` and `npx`.** The log never runs them, and their own packages have open advisories. An image that you build on top of it needs its own copy to install packages. The gateway image keeps them, because an upstream MCP server may start with `npx`.
 
