@@ -4,6 +4,12 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: the portal trusts an account less until its address is verified.**
+  - **Change:** the setup sheet and the founder's note go out only after the address is verified. Before that, the only mail to an address is the verification or reset link, without any text from the person who registered.
+  - **Change:** a password reset that proves an address for the first time also turns off two-step sign-in and revokes the API keys of a tenant that has no other member. The page and an email say so.
+  - An invite counts only while its sender's role may give the invited role, so it ends when the sender is demoted. The Members page marks an invite that is no longer valid.
+  - Tests: `test/portal.test.ts`, `test/portal-hardening.test.ts`.
+
 - **Security: `log-check` fails when the witness has stopped, and when the log was rewritten below the head that it signed.** On a log that kept growing, a witness that had stopped still passed. The check now also measures the age of the head that the witness signed, against the new `--max-witness-lag` (a day by default), and asks the log to prove that its head extends that one. The new check is `head extends the witnessed checkpoint`. A log that was quiet for more than a day fails after it grows, until the witness's next run. Tests: `test/log-check.test.ts`.
 - **Security: three requests to a hosted log no longer cost more as the log grows.**
   - A tenant's `GET /usage` and the portal's overview count that tenant's leaves only.
