@@ -4,6 +4,7 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: a receipt can no longer write its own lines into a report, or into the Slack message that asks for an approval.** A name, an id or an error text with a line break or a terminal escape could add a line such as `RESULT: VERIFIED` to what a person reads. The exit code and `--json` were always right. The text reports of the TypeScript and Python verifiers, the web verifier, `log-check`, `completeness`, `simulate`, `audit`, `report`, `perathos` and the exports now show such a character as an escape (`\u000a`). In Slack each value is in a code span. `oneLine` is exported for your own reports. Tests: `test/one-line.test.ts`, `test/approval-channels.test.ts`, `packages/python/tests/test_verify.py`.
 - **Security: the portal trusts an account less until its address is verified.**
   - **Change:** the setup sheet and the founder's note go out only after the address is verified. Before that, the only mail to an address is the verification or reset link, without any text from the person who registered.
   - **Change:** a password reset that proves an address for the first time also turns off two-step sign-in and revokes the API keys of a tenant that has no other member. The page and an email say so.
