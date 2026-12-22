@@ -4,6 +4,11 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: `gateway --a2a` now checks a request as `gateway --http` does.** 0.21.1 fixed the HTTP gateway, and its entry did not say that the A2A front still had the weakness. `--a2a` read and parsed a body of up to 16 MB before it looked at the grant, so a caller with no grant could exhaust the memory of the process and end it. It also did not check the `Origin` or the `Host`, as the reference said, so with a `grantFile` in the config a web page open in a browser that could reach the port could delegate a task under the default grant. Scopes, policy, and receipts applied to such a task. If you run `gateway --a2a`, upgrade.
+  - **Change:** the `Origin` and the `Host` are checked first, with `allowedOrigins` and `allowedHosts` from the config, then the grant, and only then is the body read. It is read up to 16 MB of bytes, and refused with `413` over 100,000 JSON values or 128 levels, before it is parsed. A character that arrives in two parts is no longer damaged.
+  - **Change for an operator:** a request whose `Content-Type` is not JSON gets `415`. On a loopback bind, a name other than `127.0.0.1`, `localhost`, and `[::1]` must be in `allowedHosts`, for example the public name that a reverse proxy on the same machine passes on. A page's origin must be in `allowedOrigins`.
+  - **API:** `serveA2a` takes `allowedOrigins` and `allowedHosts`.
+  - Tests: `test/a2a.test.ts` (a page's requests, listed names, the order of the checks, each limit, and a split character).
 - **Security: one connection could end the egress witness.** Two things ended the process, and with it every open tunnel: a client that reset its connection while the witness refused its `CONNECT`, and a plain-HTTP destination that answered with a status that is not an HTTP status. The witness failed closed, so no agent got out while it was down, but calls in progress had no closing receipt.
   - **Change:** the witness handles an error on the agent's socket from the start, before any answer. A destination whose status is not from 200 to 599 is receipted as an `error`, and the agent gets `504`.
   - Tests: `test/egress.test.ts` (the handler on each way that a `CONNECT` is refused, connections that reset, and the two kinds of status).
