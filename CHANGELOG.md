@@ -4,6 +4,10 @@ All three packages, `@agent-custody/receipts`, `@agent-custody/state`, and `agen
 
 ## Unreleased
 
+- **Security: a receipt cannot call its own claims attested.** The issuer writes the provenance labels, and the verifiers printed most of them unchecked. All three now refuse a label that is stronger than its evidence: `attested` on anything but the principal, the delegation, a fact, the policy decision, or an agent beside a delegation; `observed` on an SDK receipt; and a label that the format does not have. They also refuse a `policy.errors` that is not a list. No released version wrote such a receipt, and every earlier conformance vector keeps its verdict. An issuer of your own that writes such labels must change them.
+  - A verifier now says when an upstream's signature does not cover the result's `structuredContent`.
+  - Ten vectors: `resigned-*-labelled-attested`, `resigned-agent-attested-without-delegation`, `resigned-tool-label-unknown`, `resigned-policy-errors-string`, and `sdk-*-labelled-observed-resigned`.
+
 - **Security: over `gateway --http`, a session refuses another caller's credential.** A request with a session id and a credential was served as the session's caller, whoever the credential was for. It now gets `403`, unless it is the session's own credential or a renewed one for the same principal, agent, and tools. A request with the session id alone is served as before, so keep the id secret. Tests: `test/gateway-http.test.ts`, `test/oauth-discovery.test.ts`.
 - **Security: the Claude Code hook sees every tool that takes a shell command.** `init claude-code` now registers `Monitor` and `PowerShell` beside `Bash`, and the starter policy's rules cover all three. Run `init claude-code` again to update the matcher. It does not change your `policy.cedar`, and says so when the rules there cover `Bash` only. Tests: `test/claude-init.test.ts`.
 - **Security: the egress witness sends a chunked body on in chunks for every method.** The body of a `GET` followed the headers without a frame, so a destination could read it as another request. Test: `test/egress.test.ts`.
